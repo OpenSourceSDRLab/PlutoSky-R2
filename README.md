@@ -27,7 +27,7 @@ Videos:
 
 ## About the board
 
-- RF transceiver: Analog Devices **AD9361** or **AD9363** (by SKU), 2 transmit and 2 receive channels on SMA connectors; optional transmit amplifier (by SKU)
+- RF transceiver: Analog Devices **AD9361** or **AD9363** (by SKU), 2 transmit and 2 receive channels on SMA connectors; optional Analog Devices **ADL5611** transmit amplifiers on both TX channels (by SKU)
 - SoC: Xilinx Zynq **XC7Z020-2CLG484I**, 1 GB DDR3, QSPI flash, microSD slot
 - Interfaces: **Gigabit Ethernet connected to the PL** (FPGA), USB-C **USB 2.0** (OTG), USB-C **DEBUG** (JTAG + UART), GPIO expansion header
 - Clocking: **10 MHz reference input** (10M_IN) locks the on-board 40 MHz oscillator through a hardware PLL; external 40 MHz clock option
