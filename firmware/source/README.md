@@ -1,6 +1,118 @@
 # PlutoSky R2 firmware source (QSPI flash and SD-card PlutoSDR firmware)
 
-The PlutoSky R2 factory firmware (QSPI flash) and the SD-card PlutoSDR firmware are the Analog Devices PlutoSDR firmware **v0.38** ported to the XC7Z020-2CLG484 board. This folder contains the changes needed for the port as one patch against the exact upstream commits. It reproduces the source tree the released firmware was built from (version string `v0.38-5-g76414-dirty`):
+This directory contains the current [v0.40 firmware port](#v040-source-port),
+with SD boot, USB IIO support and both RX channels. The
+[legacy v0.38 port](#legacy-v038-port) is retained for recovery and historical
+builds. The [release build configuration](#release-build-configuration) records
+the components used in the SD package.
+
+## v0.40 source port
+
+`plutosky-r2-plutosdr-fw-v0.40.patch` ports the board changes to the exact
+Analog Devices v0.40 release and its submodules:
+
+| Component | Upstream repository | Commit |
+|---|---|---|
+| plutosdr-fw | <https://github.com/analogdevicesinc/plutosdr-fw> | `cdf8dadba3a72dfe35ba73a76a387ce9297bd25c` (tag `v0.40`) |
+| linux | <https://github.com/analogdevicesinc/linux> | `bf1d49f17fa9e15bc40be2615ef67cdf023f660a` |
+| u-boot | <https://github.com/analogdevicesinc/u-boot> | `b234cb3ae435f30c7d85ab589193fc9b93c7586d` |
+| buildroot | <https://github.com/analogdevicesinc/buildroot> | `2e2994de5213abfa63ab5cf5f9291bf62b53d094` |
+| br2-external | <https://github.com/analogdevicesinc/br2-external> | `46fb2fa54870cbddd0e5a6a26548c410723b0815` |
+| hdl | <https://github.com/analogdevicesinc/hdl> | `b62abeff22d613d08e1aeb7f94850ab6a6576a74` |
+
+### Changes from the v0.38 patch
+
+- Linux board device trees now live in `linux/arch/arm/boot/dts/xilinx/`.
+  They retain the R2's 1 GB RAM, LVDS AD9361 interface, SD controller, MIO 46 USB
+  reset, MIO 7 LED, MIO 10 button, and Realtek PHY behind the PL GMII-to-RGMII
+  bridge. The USB reset uses v0.40's corrected active-low polarity. ADALM-only
+  TDD and one-bit ADC/DAC nodes are omitted because the R2 FPGA design does not
+  provide those peripherals. The LED name matches the upstream update scripts.
+  The Ethernet PHY uses Clause 22 ID detection rather than the forced ID in the
+  old patch, allowing the RTL8211F driver to bind.
+- U-Boot is now `u-boot/`. Its Pluto environment is in
+  `include/configs/zynq_pluto_sdr.h`, rather than `zynq-common.h`. The port uses
+  the R2 button/LED GPIOs, defaults to 2R2T, selects the R2 device tree without
+  ADALM revision detection, and enables MMC/FAT plus generic filesystem commands
+  used by `load`. ADALM clock GPIO-hog edits are omitted because those nodes are
+  not present on the R2.
+- Linux, U-Boot and DFU agree on the 32 MiB QSPI layout: bootloader at `0`,
+  environment at `0x100000`, persistent settings at `0x120000`, and a 30 MiB
+  firmware partition at `0x200000`. The old U-Boot-only 14 MiB limit is removed.
+- Board scripts now live in `br2-external/board/adi/pluto/`. The Ethernet
+  fallback remains `192.168.1.10`. Upstream firmware-version reporting and USB
+  serial derivation are retained; the v0.38 patch's fixed version and shared
+  serial number are not copied into v0.40.
+- The FPGA port retains the XC7Z020-2CLG484 pinout, 32-bit DDR interface,
+  PL Ethernet and ADF4001 PLL initialization while retaining v0.40 HDL changes.
+- `make sdimg` packages the same FIT image used by QSPI. SD/JTAG startup uses
+  a default environment in RAM without resetting or saving the QSPI environment.
+  The build refuses to download the stock ADALM XSA, whose hardware configuration
+  does not match this board.
+
+### Build v0.40
+
+Use Linux and Vivado/Vitis **2025.1**, plus the dependencies in the upstream
+[v0.40 README](https://github.com/analogdevicesinc/plutosdr-fw/blob/v0.40/README.md).
+The Arm GNU cross-toolchain is provided by Buildroot. The older Vivado 2022.2
+and Linaro setup in the legacy instructions below applies only to the v0.38 port.
+
+```bash
+git clone --branch v0.40 https://github.com/analogdevicesinc/plutosdr-fw.git
+cd plutosdr-fw
+git submodule update --init
+
+# Check the exact commits and all hunks before changing the upstream checkout.
+bash /path/to/PlutoSky-R2/firmware/source/check-v0.40.sh "$PWD"
+patch --batch --fuzz=0 -p1 < /path/to/PlutoSky-R2/firmware/source/plutosky-r2-plutosdr-fw-v0.40.patch
+
+export VIVADO_SETTINGS=/opt/Xilinx/2025.1/Vivado/settings64.sh
+make TARGET=pluto
+make TARGET=pluto sdimg
+```
+
+Use `patch -p1` from the upstream top-level directory: this patch intentionally
+modifies files inside several Git submodules, rather than changing their Git
+references. It targets `TARGET=pluto` for the PlutoSky R2 board.
+
+Initialize the top-level submodules without `--recursive`: the pinned U-Boot
+tree contains a vendored mbedTLS framework Git reference without a corresponding
+URL, which makes recursive submodule initialization fail. That nested framework
+is not required by this U-Boot configuration.
+
+The QSPI artifacts remain in `build/`. SD boot uses these three files from
+`build_sdimg/` at the root of a FAT32 card:
+
+| File | Contents |
+|---|---|
+| `BOOT.bin` | Board-built FSBL, FPGA bitstream and U-Boot |
+| `pluto.itb` | Linux, root filesystem and board device trees in a FIT image |
+| `uEnv.txt` | Generated U-Boot environment |
+
+This differs from the five-file standalone kernel/ramdisk format of v0.38.
+With power disconnected from both USB ports, insert the card and set both BOOT
+switches up/on. Test builds through SD boot and leave the released factory
+firmware in QSPI as a recovery option. To return to it, power off, remove the card
+and set switch 1 up/on and switch 2 down/off.
+
+### Release build configuration
+
+The v0.40 SD package uses the patched Linux 6.12.77 kernel and U-Boot 2025.01,
+built with GCC 13 in WSL. Its root filesystem comes from the official ADI v0.40
+release with the R2 network-script change. The FPGA and FSBL are the manufacturer's
+factory components; their payloads are preserved in the new boot image.
+
+The HDL source changes are included in the patch for builds with Vivado/Vitis
+2025.1. Installing the prebuilt SD package does not require Vivado or Vitis and
+does not replace the firmware stored in QSPI.
+
+On Windows, install the Analog Devices PlutoSDR USB drivers if RNDIS reports a
+driver error. USB serial derivation can return an empty serial on Winbond-backed
+units; use separate IP addresses to identify multiple devices when needed.
+
+## Legacy v0.38 port
+
+The older PlutoSky R2 factory QSPI and SD-card images were based on Analog Devices PlutoSDR firmware **v0.38**, ported to the XC7Z020-2CLG484 board. The legacy patch is retained for recovery and historical builds against the exact upstream commits. It reproduces the source tree of those images (version string `v0.38-5-g76414-dirty`):
 
 | Component | Upstream repository | Commit (plutosdr-fw v0.38) |
 |---|---|---|
@@ -22,7 +134,7 @@ The PlutoSky R2 factory firmware (QSPI flash) and the SD-card PlutoSDR firmware 
 
 > **Note:** the `S23udc` change writes a fixed USB serial number instead of the flash chip's unique ID, so every board built from this source reports the same serial. When several boards are connected to one PC, address them by IP address (set a different IP in each board's `config.txt`).
 
-## Build
+### Build v0.38
 
 Needs Linux, Vivado/Vitis 2022.2 and the tools listed in the plutosdr-fw README.
 

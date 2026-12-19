@@ -4,18 +4,18 @@ This repository and its release files contain work by OpenSourceSDRLab together 
 
 - `docs/`, `hardware/`, `images/`, `gnuradio/`, `firmware/README.md`, `firmware/source/README.md`, `README.md`, and `PlutoSky-R2_GNURadio-demos.zip` in Releases
 - the `README.txt` and `boot.bif` files inside the two `*_prebuilt_Vivado2021.1.zip` files in Releases
-- the two new files `hdl/projects/pluto/ADF4001_init.v` and `ADF4001_spi_drive.v` added by `firmware/source/plutosky-r2-plutosdr-fw-v0.38.patch`
+- the two new files `hdl/projects/pluto/ADF4001_init.v` and `ADF4001_spi_drive.v` included in the v0.38 and v0.40 firmware patches
 
 All other material keeps its original copyright notices and licences:
 
 | Component | Where | Owner | Licence |
 |---|---|---|---|
-| Firmware patch `firmware/source/plutosky-r2-plutosdr-fw-v0.38.patch` | repository | changes by OpenSourceSDRLab to the projects below | licence of each modified file (GPL-2.0 for Linux and U-Boot, GPL-2.0-or-later for buildroot, Analog Devices HDL licence for `hdl/`) |
+| Firmware patches `firmware/source/plutosky-r2-plutosdr-fw-v0.38.patch` and `plutosky-r2-plutosdr-fw-v0.40.patch` | repository and firmware source archive | changes by OpenSourceSDRLab to the projects below | licence of each modified file (GPL-2.0 for Linux and U-Boot, GPL-2.0-or-later for buildroot, Analog Devices HDL licence for `hdl/`) |
 | PlutoSDR firmware build system | Releases (firmware files) | Analog Devices, Inc. | see <https://github.com/analogdevicesinc/plutosdr-fw> |
-| Linux kernel (`uImage`, kernel in `pluto.dfu`) | Releases | Linux kernel contributors, Analog Devices, Inc. | GPL-2.0 |
+| Linux kernel (`uImage`, kernel in `pluto.itb` / `pluto.dfu`) | Releases | Linux kernel contributors, Analog Devices, Inc. | GPL-2.0 |
 | U-Boot (`BOOT.bin`, `boot.bin`, `uboot-env.dfu`) | Releases | U-Boot contributors, Xilinx, Analog Devices | GPL-2.0 |
-| Root file system (`uramdisk.image.gz`, rootfs in `pluto.dfu`), built with buildroot | Releases | buildroot and the authors of each package (libiio, BusyBox, glibc ...) | GPL-2.0, LGPL and other open-source licences of each package |
-| FPGA design (bitstream in `BOOT.bin` / `pluto.dfu`) | Releases | Analog Devices, Inc. (HDL), Xilinx/AMD (IP cores) | Analog Devices HDL licence; Xilinx/AMD licence terms |
+| Root file system (`uramdisk.image.gz`, rootfs in `pluto.itb` / `pluto.dfu`), built with buildroot | Releases | buildroot and the authors of each package (libiio, BusyBox, glibc ...) | GPL-2.0, LGPL and other open-source licences of each package |
+| FPGA design (bitstream in `BOOT.bin` / `pluto.itb` / `pluto.dfu`) | Releases | Analog Devices, Inc. (HDL), Xilinx/AMD (IP cores) | Analog Devices HDL licence; Xilinx/AMD licence terms |
 | First-stage boot loader `fsbl.elf` | Releases | Xilinx/AMD | Xilinx/AMD licence terms |
 | openwifi image `openwifi-plutor2_sky-qspi-*.dfu` in `jtag_spi_openwifi.zip` | Releases | openwifi project (<https://github.com/open-sdr/openwifi>, <https://github.com/open-sdr/openwifi-hw>), Analog Devices, Linux contributors | AGPL-3.0, GPL-2.0 and the other licences stated by those projects |
 
