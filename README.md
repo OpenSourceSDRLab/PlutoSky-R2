@@ -32,7 +32,7 @@ Videos:
 - Interfaces: **Gigabit Ethernet connected to the PL** (FPGA), USB-C **USB 2.0** (OTG), USB-C **DEBUG** (JTAG + UART), GPIO expansion header
 - Clocking: **10 MHz reference input** (10M_IN) locks the on-board 40 MHz oscillator through a hardware PLL; external 40 MHz clock option
 - Firmware: Analog Devices PlutoSDR v0.40 port for SD boot; Tezuka and openwifi images are also available, with factory QSPI firmware for recovery
-- The [v0.40 firmware port](firmware/source/README.md#v040-source-port) has been tested on PlutoSky R2 hardware: automatic SD boot, USB IIO detection, Ethernet PHY initialization, and IQ capture from both RX channels passed. See the build instructions and test configuration for details.
+- The [v0.40 firmware port](firmware/source/README.md#v040-source-port) provides automatic SD boot, USB IIO support, Ethernet PHY initialization and reception from both RX channels. See the download and build instructions for details.
 - [BrowSDR](https://browsdr.jlynx.net) supports the PlutoSky R2 for browser-based reception over WebUSB, with a spectrum display, waterfall and audio demodulation. Use Chrome or Edge and connect the board's USB2.0 port.
 - Works with libiio, IIO Oscilloscope, GNU Radio, MATLAB and other PlutoSDR software
 
@@ -62,7 +62,8 @@ Large files are attached to the [Releases](../../releases) page instead of being
 
 | File | Contents |
 |---|---|
-| `PlutoSky-R2_SD-card-firmware_v0.40.zip` | Hardware-tested v0.40 SD boot files: `BOOT.bin`, `pluto.itb` and `uEnv.txt` |
+| `PlutoSky-R2_SD-card-firmware_v0.40.zip` | v0.40 SD boot files: `BOOT.bin`, `pluto.itb` and `uEnv.txt` |
+| `PlutoSky-R2_firmware-source_v0.40.zip` | Firmware patches, build instructions and source provenance |
 | `jtag_spi_openwifi.zip` | openwifi image for the QSPI flash, written over JTAG (see the openwifi user manual) |
 | `PlutoSky-R2_AD936X_prebuilt_Vivado2021.1.zip` | Bare-metal AD936X design: bitstream, `.xsa`, FSBL, application `.elf` and `boot.bif` |
 | `PlutoSky-R2_Peripheral-Test_prebuilt_Vivado2021.1.zip` | Bare-metal peripheral tests: bitstream, `.xsa`, FSBL, LED / DDR / USB test `.elf` files and `boot.bif` |

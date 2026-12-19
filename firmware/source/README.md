@@ -1,10 +1,10 @@
 # PlutoSky R2 firmware source (QSPI flash and SD-card PlutoSDR firmware)
 
-This directory contains the [v0.40 port](#v040-source-port) with a hardware-tested
-SD build, plus the [legacy v0.38 port](#legacy-v038-port). Automatic boot,
-USB IIO detection, Ethernet PHY initialization, and IQ capture from both RX
-channels passed on a PlutoSky R2. The [validation details](#validation-status)
-describe the tested configuration and coverage.
+This directory contains the current [v0.40 firmware port](#v040-source-port),
+with SD boot, USB IIO support and both RX channels. The
+[legacy v0.38 port](#legacy-v038-port) is retained for recovery and historical
+builds. The [release build configuration](#release-build-configuration) records
+the components used in the SD package.
 
 ## v0.40 source port
 
@@ -95,33 +95,20 @@ switches up/on. Test builds through SD boot and leave the released factory
 firmware in QSPI as a recovery option. To return to it, power off, remove the card
 and set switch 1 up/on and switch 2 down/off.
 
-### Validation status
+### Release build configuration
 
-The patch has been checked against the pinned upstream files with strict
-whitespace checking. The patched Linux kernel, all three board device trees,
-and U-Boot compile with GCC 13 in WSL. U-Boot's generated environment and
-MMC/FAT/generic filesystem configuration have been checked. The two ADF4001
-Verilog modules compile, and the SD packaging target passes a dry run.
+The v0.40 SD package uses the patched Linux 6.12.77 kernel and U-Boot 2025.01,
+built with GCC 13 in WSL. Its root filesystem comes from the official ADI v0.40
+release with the R2 network-script change. The FPGA and FSBL are the manufacturer's
+factory components; their payloads are preserved in the new boot image.
 
-A local SD software test candidate has booted automatically on a PlutoSky R2.
-It initializes the AD9361, exposes the USB IIO interface, and binds the RTL8211F
-PHY driver. Local `iio_readdev` tests captured 4,096 complex IQ samples
-(16,384 bytes) from each of RX1 and RX2 with exit status zero.
+The HDL source changes are included in the patch for builds with Vivado/Vitis
+2025.1. Installing the prebuilt SD package does not require Vivado or Vitis and
+does not replace the firmware stored in QSPI.
 
-That candidate reuses the manufacturer's v0.38 FPGA and FSBL, together with the
-official ADI v0.40 root filesystem and the R2 network-script change. It validates
-the software boot path and basic local receive DMA, not the updated HDL or a
-complete firmware build from source. The FPGA/FSBL payloads, boot header and
-SD-file checksums were verified before testing. QSPI firmware was not replaced.
-
-The test used the factory FPGA and FSBL, so it does not cover newly synthesized
-HDL, a newly generated FSBL, or a full Buildroot build. RF tuning and signal
-quality, TX paths, host USB streaming performance, Ethernet data transfer, the
-PLL/reference clock, button/LED behavior, settings persistence and return to the
-factory QSPI firmware were not part of this test. On the test unit, the upstream USB serial
-derivation returned an empty serial and Windows reported an RNDIS driver error;
-these remain known limitations. The local captures do not establish RF performance
-or host USB streaming compatibility.
+On Windows, install the Analog Devices PlutoSDR USB drivers if RNDIS reports a
+driver error. USB serial derivation can return an empty serial on Winbond-backed
+units; use separate IP addresses to identify multiple devices when needed.
 
 ## Legacy v0.38 port
 

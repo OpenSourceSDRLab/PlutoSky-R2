@@ -4,7 +4,8 @@ The prebuilt firmware files are attached to the [Releases](../../../releases) pa
 
 | File | Contents |
 |---|---|
-| `PlutoSky-R2_SD-card-firmware_v0.40.zip` | Hardware-tested v0.40 SD boot files: `BOOT.bin`, `pluto.itb` and `uEnv.txt` |
+| `PlutoSky-R2_SD-card-firmware_v0.40.zip` | v0.40 SD boot files: `BOOT.bin`, `pluto.itb` and `uEnv.txt` |
+| `PlutoSky-R2_firmware-source_v0.40.zip` | Firmware patches, build instructions and source provenance |
 | `jtag_spi_openwifi.zip` | openwifi image and JTAG flashing scripts |
 
 The SD card shipped with the board contains the Tezuka firmware; see the [Tezuka user manual](https://blog.opensourcesdrlab.com/archives/plutosky-r2-tezuka-firmware-user-manual).
