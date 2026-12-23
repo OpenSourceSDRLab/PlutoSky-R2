@@ -49,6 +49,7 @@ The full steps, boot modes, firmware updates and the bare-metal Vivado/Vitis tes
 | Path | Contents |
 |---|---|
 | `hardware/` | Board schematic (PDF) |
+| `hardware/mechanical/` | Board 3D model (`PlutoSky-R2_3D.step`) |
 | `firmware/` | Where to get the prebuilt firmware; `firmware/source/` has the firmware source changes |
 | `vivado/AD936X/` | Bare-metal AD936X reference design: Analog Devices HDL library and `fmcomms2` project adapted to this board (`AD936X_PL/projects/fmcomms2/zc702/zc702.xpr`), no-OS AD9361 application sources and `system_top.xsa` (`AD936X_PS/`) |
 | `vivado/Peripheral_Test/` | Vivado project with the Zynq PS configuration of this board (`Test_PL/`), test program sources and `design_1_wrapper.xsa` (`Test_PS/`) |

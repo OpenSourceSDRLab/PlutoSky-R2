@@ -10,6 +10,7 @@ All other material keeps its original copyright notices and licences:
 
 | Component | Where | Owner | Licence |
 |---|---|---|---|
+| 3D component models (connectors, headers and other parts) inside `hardware/mechanical/PlutoSky-R2_3D.step` | repository | their original authors | terms of each model's original source |
 | Firmware patches `firmware/source/plutosky-r2-plutosdr-fw-v0.38.patch` and `plutosky-r2-plutosdr-fw-v0.40.patch` | repository and firmware source archive | changes by OpenSourceSDRLab to the projects below | licence of each modified file (GPL-2.0 for Linux and U-Boot, GPL-2.0-or-later for buildroot, Analog Devices HDL licence for `hdl/`) |
 | PlutoSDR firmware build system | Releases (firmware files) | Analog Devices, Inc. | see <https://github.com/analogdevicesinc/plutosdr-fw> |
 | Linux kernel (`uImage`, kernel in `pluto.itb` / `pluto.dfu`) | Releases | Linux kernel contributors, Analog Devices, Inc. | GPL-2.0 |
